@@ -112,13 +112,33 @@ else
   ok "Nginx установлен"
 fi
 
+# ─── 5. Алиасы для pharaoh ───
+USER_BASHRC="/home/${USERNAME}/.bashrc"
+
+added_any=false
+for name in "${!ALIASES[@]}"; do
+  cmd="${ALIASES[$name]}"
+  if ! grep -qF "alias ${name}=" "$USER_BASHRC" 2>/dev/null; then
+    echo "alias ${name}='${cmd}'" >> "$USER_BASHRC"
+    added_any=true
+  fi
+done
+
+chown "$USERNAME:$USERNAME" "$USER_BASHRC"
+
+if $added_any; then
+  ok "Алиасы скопированы в $USER_BASHRC"
+else
+  skip "Алиасы в $USER_BASHRC"
+fi
+
 # ─── Итог ───
 echo ""
 echo "══════════════════════════════════════"
 echo -e "  ${GREEN}Готово!${NC}"
 echo "══════════════════════════════════════"
 echo ""
-echo "  Не забудь:"
-echo "  • source ~/.bashrc   (чтобы алиасы заработали)"
-echo "  • passwd pharaoh     (если adduser не спросил пароль)"
+echo -e "  Переключаюсь на ${USERNAME}..."
 echo ""
+
+exec su - "$USERNAME"
